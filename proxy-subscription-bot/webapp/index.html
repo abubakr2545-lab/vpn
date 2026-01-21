@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Lynx VPN</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: #000;
+            color: #fff;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            padding: 0 20px 100px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border-radius: 14px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: #000;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #86868b;
+            font-size: 15px;
+            margin-top: 4px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: #1c1c1e;
+            border-radius: 10px;
+            padding: 2px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 8px 6px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 500;
+            color: #86868b;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            min-width: fit-content;
+        }
+
+        .tab.active {
+            background: #fff;
+            color: #000;
+        }
+
+        /* Card */
+        .card {
+            background: #1c1c1e;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 0.5px solid #38383a;
+        }
+
+        .card-title {
+            font-size: 13px;
+            color: #86868b;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(48, 209, 88, 0.15);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7aed9f;
+        }
+
+        .badge.inactive {
+            background: rgba(255, 59, 48, 0.15);
+            color: #ff8a80;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background: #30d158;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #30d158;
+        }
+
+        .badge.inactive .badge-dot {
+            background: #ff3b30;
+            box-shadow: 0 0 6px #ff3b30;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 12px;
+        }
+
+        .stat {
+            flex: 1;
+            background: #2c2c2e;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #86868b;
+            margin-top: 4px;
+        }
+
+        /* Link Box */
+        .link-box {
+            display: flex;
+            background: #2c2c2e;
+            border-radius: 12px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+
+        .link-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            min-width: 0;
+        }
+
+        .link-box button {
+            background: #fff;
+            border: none;
+            padding: 14px 20px;
+            color: #000;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Section */
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        /* Plans */
+        .plans {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .subscription-active-notice {
+            background: rgba(52, 199, 89, 0.15);
+            border: 1px solid rgba(52, 199, 89, 0.3);
+            border-radius: 14px;
+            padding: 24px 20px;
+            text-align: center;
+            color: #34c759;
+        }
+
+        .plan {
+            background: #1c1c1e;
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .plan.selected {
+            border-color: #fff;
+        }
+
+        .plan.popular {
+            position: relative;
+        }
+
+        .plan.popular::after {
+            content: 'Хит';
+            position: absolute;
+            top: -8px;
+            right: 16px;
+            background: #fff;
+            color: #000;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .plan-info h3 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .plan-info span {
+            font-size: 13px;
+            color: #86868b;
+        }
+
+        .plan-price {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* Server List */
+        .server {
+            background: #1c1c1e;
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .server-flag {
+            width: 32px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .server-flag img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 3px;
+        }
+
+        .server-info {
+            flex: 1;
+        }
+
+        .server-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .server-info span {
+            font-size: 13px;
+            color: #86868b;
+        }
+
+        .server-online {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #30d158;
+        }
+
+        .server-online::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #30d158;
+            border-radius: 50%;
+        }
+
+        /* Instructions */
+        .instruction {
+            background: #1c1c1e;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .instruction-num {
+            width: 28px;
+            height: 28px;
+            background: #fff;
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .instruction-text h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .instruction-text p {
+            font-size: 14px;
+            color: #86868b;
+            line-height: 1.5;
+        }
+
+        .download-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #1c1c1e;
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .download-btn:hover {
+            background: #2c2c2e;
+        }
+
+        .download-btn span {
+            font-size: 16px;
+        }
+
+        /* Devices */
+        .devices-info {
+            text-align: center;
+            color: rgba(48, 209, 88, 0.8);
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .device-card {
+            background: #1c1c1e;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .device-num {
+            width: 32px;
+            height: 32px;
+            background: rgba(48, 209, 88, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #7aed9f;
+            flex-shrink: 0;
+        }
+
+        .device-info {
+            flex: 1;
+        }
+
+        .device-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .device-link {
+            font-size: 12px;
+            color: #86868b;
+            word-break: break-all;
+        }
+
+        .device-status {
+            font-size: 11px;
+            color: #86868b;
+            margin-top: 4px;
+        }
+
+        .device-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .device-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .device-action.copy {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .device-action.delete {
+            background: rgba(255, 59, 48, 0.15);
+            color: #ff8a80;
+        }
+
+        .device-action.reset {
+            background: rgba(255, 204, 0, 0.15);
+            color: #ffd60a;
+        }
+
+        .add-device-section {
+            margin-top: 16px;
+        }
+
+        .add-device-btn {
+            background: #1c1c1e;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-device-btn:hover {
+            background: #2c2c2e;
+        }
+
+        .add-device-btn span {
+            color: #7aed9f;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .add-device-price {
+            font-size: 12px;
+            color: #86868b;
+            margin-top: 4px;
+        }
+
+        .device-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .device-type-btn {
+            background: #1c1c1e;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .device-type-btn:hover {
+            background: #2c2c2e;
+        }
+
+        .device-type-btn.selected {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .device-type-btn.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .device-type-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .device-type-name {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .device-type-status {
+            font-size: 11px;
+            color: #86868b;
+            margin-top: 4px;
+        }
+
+        .device-type-status.free {
+            color: #7aed9f;
+        }
+
+        /* Profile */
+        .profile-row {
+            background: #1c1c1e;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .profile-item {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .profile-item + .profile-item {
+            border-top: 0.5px solid #38383a;
+        }
+
+        .profile-label {
+            font-size: 16px;
+        }
+
+        .profile-value {
+            font-size: 16px;
+            color: #86868b;
+        }
+
+        /* Bottom Bar */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px 20px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 16px;
+            background: #fff;
+            border: none;
+            border-radius: 14px;
+            color: #000;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .main-btn:active {
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 100;
+            align-items: flex-end;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            background: #1c1c1e;
+            border-radius: 20px 20px 0 0;
+            padding: 24px 20px;
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .modal-header p {
+            font-size: 15px;
+            color: #86868b;
+            margin-top: 4px;
+        }
+
+        .payment-info {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .pay-option {
+            background: #2c2c2e;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .pay-option.selected {
+            border-color: #fff;
+        }
+
+        .pay-option-check {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #48484a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pay-option.selected .pay-option-check {
+            background: #fff;
+            border-color: #fff;
+        }
+
+        .pay-option.selected .pay-option-check::after {
+            content: '✓';
+            color: #000;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .pay-option h4 {
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 16px;
+            background: #fff;
+            border: none;
+            border-radius: 14px;
+            color: #000;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 8px;
+        }
+
+        .modal-btn.secondary {
+            background: #2c2c2e;
+            color: #fff;
+            margin-top: 10px;
+        }
+
+        .hidden { display: none !important; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #86868b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+            </div>
+            <h1>Lynx VPN</h1>
+            <p>Быстро и безопасно</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" data-tab="home">Главная</div>
+            <div class="tab" data-tab="devices">Устройства</div>
+            <div class="tab" data-tab="servers">Серверы</div>
+            <div class="tab" data-tab="referral">Рефералы</div>
+            <div class="tab" data-tab="help">Инструкция</div>
+        </div>
+
+        <!-- HOME -->
+        <div id="tab-home" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Статус подписки</span>
+                    <div class="badge inactive" id="status-badge">
+                        <span class="badge-dot"></span>
+                        <span id="status-text">Проверка</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="days-left">—</div>
+                            <div class="stat-label">Дней осталось</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="servers-count">—</div>
+                            <div class="stat-label">Серверов</div>
+                        </div>
+                    </div>
+                    <div class="link-box hidden" id="link-section">
+                        <input type="text" id="sub-link" readonly>
+                        <button onclick="copyLink()">Копировать</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Тарифы</div>
+            <div class="plans" id="plans">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- DEVICES -->
+        <div id="tab-devices" class="tab-content hidden">
+            <div class="section-title">Управление устройствами</div>
+            <div class="devices-info">Устройств: <span id="devices-count">0</span></div>
+            
+            <div id="devices-list"></div>
+            
+            <div class="add-device-section">
+                <div class="add-device-btn" onclick="showAddDeviceModal()">
+                    <span>+</span> Добавить устройство
+                    <div class="add-device-price"><span id="extra-price">Первое бесплатно</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SERVERS -->
+        <div id="tab-servers" class="tab-content hidden">
+            <div class="section-title">Доступные серверы</div>
+            <div id="server-list">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- REFERRAL -->
+        <div id="tab-referral" class="tab-content hidden">
+            <div class="section-title">Реферальная программа</div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="ref-count">0</div>
+                            <div class="stat-label">Приглашено</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="ref-balance">0 ₽</div>
+                            <div class="stat-label">Баланс</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Ваша реферальная ссылка</span>
+                </div>
+                <div class="card-body">
+                    <div class="link-box">
+                        <input type="text" id="ref-link" readonly value="Загрузка...">
+                        <button onclick="copyRefLink()">Копировать</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-title" style="margin-top: 24px;">Как это работает</div>
+            
+            <div class="instruction">
+                <div class="instruction-num">💰</div>
+                <div class="instruction-text">
+                    <h4>50% с каждого платежа</h4>
+                    <p>Вы получаете 50% от всех оплат ваших рефералов</p>
+                </div>
+            </div>
+            
+            <div class="instruction">
+                <div class="instruction-num">💳</div>
+                <div class="instruction-text">
+                    <h4>Вывод средств</h4>
+                    <p>Вывод доступен при накоплении от 1000 ₽</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- HELP -->
+        <div id="tab-help" class="tab-content hidden">
+            <div class="section-title">Как подключиться</div>
+            
+            <div class="instruction">
+                <div class="instruction-num">1</div>
+                <div class="instruction-text">
+                    <h4>Скопируйте ключ</h4>
+                    <p>На главной странице нажмите кнопку «Копировать»</p>
+                </div>
+            </div>
+            
+            <div class="instruction">
+                <div class="instruction-num">2</div>
+                <div class="instruction-text">
+                    <h4>Установите приложение</h4>
+                    <p>Выберите приложение для вашего устройства:</p>
+                </div>
+            </div>
+            
+            <div class="download-links">
+                <a href="https://apps.apple.com/app/v2raytun/id6476628951" target="_blank" class="download-btn">
+                    <span>🍎</span> iOS (v2RayTun)
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=com.v2raytun.android" target="_blank" class="download-btn">
+                    <span>🤖</span> Android (v2RayTun)
+                </a>
+                <a href="https://apps.apple.com/app/v2raytun/id6476628951" target="_blank" class="download-btn">
+                    <span>💻</span> macOS (v2RayTun)
+                </a>
+                <a href="https://v2raytun.com/" target="_blank" class="download-btn">
+                    <span>🖥</span> Windows (v2RayTun)
+                </a>
+            </div>
+            
+            <div class="instruction">
+                <div class="instruction-num">3</div>
+                <div class="instruction-text">
+                    <h4>Подключитесь</h4>
+                    <p>Вставьте ключ в приложение и нажмите подключить</p>
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+    <!-- Bottom -->
+    <div class="bottom-bar" id="bottom-bar">
+        <button class="main-btn" id="main-btn" onclick="openDeviceSelect()">Далее</button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Оплата</h2>
+                <p id="payment-info">Выберите способ оплаты</p>
+            </div>
+
+            <div class="pay-option" id="pay-balance" onclick="selectPay(this, 'balance')" style="display: none;">
+                <div class="pay-option-check"></div>
+                <h4>С баланса (<span id="modal-balance">0</span> ₽)</h4>
+            </div>
+
+            <div class="pay-option selected" onclick="selectPay(this, 'sbp')">
+                <div class="pay-option-check"></div>
+                <h4>СБП</h4>
+            </div>
+            
+            <div class="pay-option" onclick="selectPay(this, 'card')">
+                <div class="pay-option-check"></div>
+                <h4>Банковская карта</h4>
+            </div>
+
+            <button class="modal-btn" onclick="processPayment()">Оплатить</button>
+            <button class="modal-btn secondary" onclick="closeModal()">Отмена</button>
+        </div>
+    </div>
+
+    <!-- Device Select Modal (при покупке) -->
+    <div class="modal" id="device-select-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Выберите устройство</h2>
+                <p>На каком устройстве будете использовать VPN?</p>
+            </div>
+
+            <div class="device-type-grid">
+                <div class="device-type-btn" data-type="ios" onclick="selectPurchaseDevice(this)">
+                    <div class="device-type-icon">🍎</div>
+                    <div class="device-type-name">iOS</div>
+                </div>
+                <div class="device-type-btn" data-type="android" onclick="selectPurchaseDevice(this)">
+                    <div class="device-type-icon">🤖</div>
+                    <div class="device-type-name">Android</div>
+                </div>
+                <div class="device-type-btn" data-type="windows" onclick="selectPurchaseDevice(this)">
+                    <div class="device-type-icon">🖥</div>
+                    <div class="device-type-name">Windows</div>
+                </div>
+                <div class="device-type-btn" data-type="macos" onclick="selectPurchaseDevice(this)">
+                    <div class="device-type-icon">💻</div>
+                    <div class="device-type-name">macOS</div>
+                </div>
+            </div>
+
+            <button class="modal-btn" onclick="openPaymentAfterDevice()">Оплатить</button>
+            <button class="modal-btn secondary" onclick="closeDeviceSelectModal()">Назад</button>
+        </div>
+    </div>
+
+    <!-- Device Modal (добавление устройств) -->
+    <div class="modal" id="device-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавить устройство</h2>
+                <p id="device-modal-info">Выберите тип устройства</p>
+            </div>
+
+            <!-- Шаг 1: Выбор типа устройства -->
+            <div id="device-step-1">
+                <div class="device-type-grid" id="device-types">
+                    <div class="device-type-btn" data-type="ios" onclick="selectDeviceType(this)">
+                        <div class="device-type-icon">🍎</div>
+                        <div class="device-type-name">iOS</div>
+                        <div class="device-type-status free" id="status-ios">Бесплатно</div>
+                    </div>
+                    <div class="device-type-btn" data-type="android" onclick="selectDeviceType(this)">
+                        <div class="device-type-icon">🤖</div>
+                        <div class="device-type-name">Android</div>
+                        <div class="device-type-status free" id="status-android">Бесплатно</div>
+                    </div>
+                    <div class="device-type-btn" data-type="windows" onclick="selectDeviceType(this)">
+                        <div class="device-type-icon">🖥</div>
+                        <div class="device-type-name">Windows</div>
+                        <div class="device-type-status free" id="status-windows">Бесплатно</div>
+                    </div>
+                    <div class="device-type-btn" data-type="macos" onclick="selectDeviceType(this)">
+                        <div class="device-type-icon">💻</div>
+                        <div class="device-type-name">macOS</div>
+                        <div class="device-type-status free" id="status-macos">Бесплатно</div>
+                    </div>
+                </div>
+                <button class="modal-btn" onclick="proceedToDevicePayment()">Далее</button>
+                <button class="modal-btn secondary" onclick="closeDeviceModal()">Отмена</button>
+            </div>
+
+            <!-- Шаг 2: Выбор метода оплаты (только для платных) -->
+            <div id="device-step-2" class="hidden">
+                <p class="payment-info" id="device-payment-info">К оплате: <span id="device-total-price">150</span> ₽</p>
+
+                <div class="pay-option" id="device-pay-balance" onclick="selectDeviceMethod(this, 'balance')" style="display: none;">
+                    <div class="pay-option-check"></div>
+                    <h4>С баланса (<span id="device-balance-info">0</span> ₽)</h4>
+                </div>
+
+                <div class="pay-option selected" onclick="selectDeviceMethod(this, 'sbp')">
+                    <div class="pay-option-check"></div>
+                    <h4>СБП</h4>
+                </div>
+                
+                <div class="pay-option" onclick="selectDeviceMethod(this, 'card')">
+                    <div class="pay-option-check"></div>
+                    <h4>Банковская карта</h4>
+                </div>
+
+                <button class="modal-btn" onclick="addDevice()">Оплатить</button>
+                <button class="modal-btn secondary" onclick="backToDeviceStep1()">Назад</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor('#000000');
+        tg.setBackgroundColor('#000000');
+
+        const API = window.location.origin;
+        let selectedPlan = 3;
+        let selectedMethod = 'sbp';
+        let prices = {1: 199, 3: 499, 6: 899, 12: 1499};
+        let userBalance = 0;
+        let selectedDeviceType = null;
+        let selectedPurchaseDevice = null;
+        let typesAvailable = [];
+        let hasFreeDevice = false;
+        let extraDevicePrice = 50;
+        let devicePricePerMonth = 50;
+        let deviceMonthsLeft = 1;
+        let deviceTotalPrice = 50;
+        let selectedDeviceMethod = 'sbp';
+        let isDeviceFree = true;
+
+        const userId = tg.initDataUnsafe?.user?.id;
+        const userName = tg.initDataUnsafe?.user?.first_name || 'Гость';
+
+        // Tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.remove('hidden');
+                document.getElementById('bottom-bar').classList.toggle('hidden', tab.dataset.tab !== 'home');
+                tg.HapticFeedback?.impactOccurred('light');
+            });
+        });
+
+        function selectPay(el, method) {
+            document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedMethod = method;
+            tg.HapticFeedback?.impactOccurred('light');
+        }
+
+        function openDeviceSelect() {
+            // Открываем выбор устройства
+            selectedPurchaseDevice = null;
+            document.querySelectorAll('#device-select-modal .device-type-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('device-select-modal').classList.add('show');
+            tg.HapticFeedback?.impactOccurred('medium');
+        }
+
+        function closeDeviceSelectModal() {
+            document.getElementById('device-select-modal').classList.remove('show');
+        }
+
+        function selectPurchaseDevice(btn) {
+            document.querySelectorAll('#device-select-modal .device-type-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedPurchaseDevice = btn.dataset.type;
+            tg.HapticFeedback?.selectionChanged();
+        }
+
+        function openPaymentAfterDevice() {
+            if (!selectedPurchaseDevice) {
+                tg.showAlert('Выберите устройство');
+                return;
+            }
+            
+            closeDeviceSelectModal();
+            openPayment();
+        }
+
+        function openPayment() {
+            const price = prices[selectedPlan];
+            document.getElementById('payment-info').textContent = `К оплате: ${price} ₽`;
+            
+            // Показываем опцию баланса если хватает
+            const balanceOption = document.getElementById('pay-balance');
+            if (userBalance >= price) {
+                balanceOption.style.display = 'flex';
+                document.getElementById('modal-balance').textContent = userBalance;
+                // Выбираем баланс по умолчанию если хватает
+                selectPay(balanceOption, 'balance');
+            } else {
+                balanceOption.style.display = 'none';
+                // Выбираем СБП по умолчанию
+                const sbpOption = document.querySelector('[onclick*="sbp"]');
+                selectPay(sbpOption, 'sbp');
+            }
+            
+            document.getElementById('modal').classList.add('show');
+            tg.HapticFeedback?.impactOccurred('medium');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+        }
+
+        document.getElementById('modal').addEventListener('click', e => {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        async function processPayment() {
+            if (!userId) return tg.showAlert('Ошибка: не найден ID');
+            if (!selectedPurchaseDevice) return tg.showAlert('Выберите устройство');
+            try {
+                const res = await fetch(`${API}/api/create-payment`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: userId, 
+                        months: selectedPlan, 
+                        method: selectedMethod,
+                        device_type: selectedPurchaseDevice
+                    })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    if (data.method === 'balance') {
+                        // Успешная покупка с баланса
+                        userBalance = data.new_balance;
+                        closeModal();
+                        
+                        // Показываем ссылку
+                        tg.showAlert(`✅ Подписка куплена!\n\nУстройство: ${data.device_type}\nДействует до: ${data.expires_at}\n\nСсылка скопирована!`);
+                        
+                        // Копируем ссылку
+                        if (data.device_url) {
+                            navigator.clipboard.writeText(data.device_url);
+                        }
+                        
+                        // Обновляем данные и переключаем на вкладку устройств
+                        loadUserStatus();
+                        loadReferralData();
+                        // Задержка перед загрузкой устройств
+                        setTimeout(() => {
+                            loadDevices();
+                        }, 500);
+                        // Переключаем на вкладку устройств
+                        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                        document.querySelector('[data-tab="devices"]').classList.add('active');
+                        document.getElementById('tab-devices').classList.remove('hidden');
+                    } else if (data.payment_url) {
+                        tg.openLink(data.payment_url);
+                        closeModal();
+                    } else {
+                        tg.showAlert(data.message || 'Перейдите к оплате');
+                        closeModal();
+                    }
+                } else {
+                    tg.showAlert(data.detail || 'Ошибка оплаты');
+                }
+            } catch (e) {
+                tg.showAlert('Ошибка сети');
+            }
+        }
+
+        function copyLink() {
+            const input = document.getElementById('sub-link');
+            input.select();
+            document.execCommand('copy');
+            tg.HapticFeedback?.notificationOccurred('success');
+            tg.showAlert('Ссылка скопирована!');
+        }
+
+        function copyRefLink() {
+            const input = document.getElementById('ref-link');
+            input.select();
+            document.execCommand('copy');
+            tg.HapticFeedback?.notificationOccurred('success');
+            tg.showAlert('Реферальная ссылка скопирована!');
+        }
+
+        // ==================== УСТРОЙСТВА ====================
+        
+        async function loadDevices() {
+            console.log('[loadDevices] userId:', userId);
+            if (!userId) {
+                console.log('[loadDevices] No userId, skipping');
+                return;
+            }
+            try {
+                console.log('[loadDevices] Fetching devices...');
+                const res = await fetch(`${API}/api/devices/${userId}`);
+                const data = await res.json();
+                console.log('[loadDevices] Response:', data);
+                
+                document.getElementById('devices-count').textContent = data.devices_count || 0;
+                
+                typesAvailable = data.types_available || [];
+                hasFreeDevice = data.has_free_device || false;
+                extraDevicePrice = data.total_device_price || 50;
+                
+                // Сохраняем информацию о ценах
+                devicePricePerMonth = data.price_per_month || 50;
+                deviceMonthsLeft = data.months_left || 1;
+                deviceTotalPrice = data.total_device_price || 50;
+                
+                // Обновляем текст цены
+                const pricePerMonth = devicePricePerMonth;
+                const monthsLeft = deviceMonthsLeft;
+                const totalPrice = deviceTotalPrice;
+                
+                const priceText = hasFreeDevice 
+                    ? `${pricePerMonth}₽ × ${monthsLeft} мес. = ${totalPrice}₽`
+                    : 'Первое бесплатно';
+                document.getElementById('extra-price').textContent = priceText;
+                
+                renderDevices(data.devices || [], pricePerMonth);
+            } catch (e) {
+                console.error('Failed to load devices:', e);
+            }
+        }
+        
+        function renderDevices(devices, pricePerMonth = 50) {
+            const container = document.getElementById('devices-list');
+            if (!devices.length) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            container.innerHTML = devices.map((d, i) => `
+                <div class="device-card">
+                    <div class="device-num">${i + 1}</div>
+                    <div class="device-info">
+                        <div class="device-name">${d.device_name}${!d.is_free ? ' — ' + pricePerMonth + '₽/мес' : ''}</div>
+                        <div class="device-link">${d.config_link}</div>
+                        <div class="device-status">${d.is_bound ? '🔒 Привязано' : '🔓 Не привязано'}</div>
+                    </div>
+                    <div class="device-actions">
+                        <div class="device-action copy" onclick="copyDeviceLink('${d.config_link}')">📋</div>
+                        ${!d.is_free ? `<div class="device-action delete" onclick="deleteDevice(${d.id})">🗑</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function showAddDeviceModal() {
+            // Обновляем статусы типов
+            ['ios', 'android', 'windows', 'macos'].forEach(type => {
+                const statusEl = document.getElementById('status-' + type);
+                const btn = document.querySelector(`#device-step-1 [data-type="${type}"]`);
+                
+                // Проверяем доступен ли тип (лимит 1 на тип)
+                if (typesAvailable.includes(type)) {
+                    btn.classList.remove('disabled');
+                    // Первое устройство бесплатное, остальные платные
+                    if (!hasFreeDevice) {
+                        statusEl.textContent = 'Бесплатно';
+                        statusEl.classList.add('free');
+                        isDeviceFree = true;
+                    } else {
+                        statusEl.textContent = devicePricePerMonth + '₽/мес';
+                        statusEl.classList.remove('free');
+                        isDeviceFree = false;
+                    }
+                } else {
+                    btn.classList.add('disabled');
+                    statusEl.textContent = 'Занято';
+                    statusEl.classList.remove('free');
+                }
+            });
+            
+            selectedDeviceType = null;
+            selectedDeviceMethod = 'sbp';
+            document.querySelectorAll('#device-step-1 .device-type-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('device-step-1').classList.remove('hidden');
+            document.getElementById('device-step-2').classList.add('hidden');
+            document.getElementById('device-modal').classList.add('show');
+            tg.HapticFeedback?.impactOccurred('medium');
+        }
+        
+        function closeDeviceModal() {
+            document.getElementById('device-modal').classList.remove('show');
+        }
+        
+        function selectDeviceType(btn) {
+            if (btn.classList.contains('disabled')) return;
+            
+            document.querySelectorAll('#device-step-1 .device-type-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedDeviceType = btn.dataset.type;
+            tg.HapticFeedback?.selectionChanged();
+        }
+        
+        function selectDeviceMethod(el, method) {
+            document.querySelectorAll('#device-step-2 .pay-option').forEach(m => m.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedDeviceMethod = method;
+            tg.HapticFeedback?.impactOccurred('light');
+        }
+        
+        function proceedToDevicePayment() {
+            if (!selectedDeviceType) {
+                tg.showAlert('Выберите тип устройства');
+                return;
+            }
+            
+            // Если бесплатное - сразу добавляем
+            if (!hasFreeDevice) {
+                addDevice();
+                return;
+            }
+            
+            // Платное - показываем выбор метода оплаты
+            document.getElementById('device-total-price').textContent = deviceTotalPrice;
+            document.getElementById('device-balance-info').textContent = userBalance;
+            document.getElementById('device-step-1').classList.add('hidden');
+            document.getElementById('device-step-2').classList.remove('hidden');
+            
+            // Показываем опцию баланса если хватает средств
+            const balanceOption = document.getElementById('device-pay-balance');
+            if (userBalance >= deviceTotalPrice) {
+                balanceOption.style.display = 'flex';
+            } else {
+                balanceOption.style.display = 'none';
+            }
+            
+            // Сбрасываем выбор метода
+            document.querySelectorAll('#device-step-2 .pay-option').forEach(m => m.classList.remove('selected'));
+            // Выбираем баланс если хватает, иначе СБП
+            if (userBalance >= deviceTotalPrice) {
+                document.getElementById('device-pay-balance').classList.add('selected');
+                selectedDeviceMethod = 'balance';
+            } else {
+                document.querySelector('#device-step-2 .pay-option:not(#device-pay-balance)').classList.add('selected');
+                selectedDeviceMethod = 'sbp';
+            }
+            
+            tg.HapticFeedback?.impactOccurred('medium');
+        }
+        
+        function backToDeviceStep1() {
+            document.getElementById('device-step-2').classList.add('hidden');
+            document.getElementById('device-step-1').classList.remove('hidden');
+        }
+        
+        async function addDevice() {
+            if (!selectedDeviceType) {
+                tg.showAlert('Выберите тип устройства');
+                return;
+            }
+            
+            // Для платных устройств нужен метод оплаты
+            const isPaid = hasFreeDevice;
+            
+            try {
+                const res = await fetch(`${API}/api/devices/add`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: userId, 
+                        device_type: selectedDeviceType,
+                        method: isPaid ? selectedDeviceMethod : 'free'
+                    })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    if (data.payment_required && data.payment_url) {
+                        // Нужна оплата через СБП/Карту - открываем ссылку
+                        tg.openLink(data.payment_url);
+                        closeDeviceModal();
+                    } else {
+                        // Устройство добавлено (бесплатно или с баланса)
+                        closeDeviceModal();
+                        tg.showAlert(data.message || 'Устройство добавлено!');
+                        loadDevices();
+                        loadReferralData(); // Обновляем баланс
+                    }
+                } else {
+                    tg.showAlert(data.detail || 'Ошибка');
+                }
+            } catch (e) {
+                tg.showAlert('Ошибка сети');
+            }
+        }
+        
+        async function deleteDevice(deviceId) {
+            if (!confirm('Удалить устройство?')) return;
+            
+            try {
+                const res = await fetch(`${API}/api/devices/${deviceId}`, {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({user_id: userId})
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    tg.showAlert('Устройство удалено');
+                    loadDevices();
+                }
+            } catch (e) {
+                tg.showAlert('Ошибка');
+            }
+        }
+
+        async function resetDevice(deviceId, isFree) {
+            const message = isFree 
+                ? 'Сбросить привязку основного устройства?\n\nВНИМАНИЕ: Ссылка на подписку будет изменена! Старая ссылка перестанет работать.'
+                : 'Сбросить привязку устройства?\n\nБудет сгенерирована новая ссылка. Старая перестанет работать.';
+                
+            if (!confirm(message)) return;
+            
+            try {
+                const res = await fetch(`${API}/api/devices/reset`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: userId,
+                        device_id: deviceId
+                    })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    tg.showAlert(data.message + '\n\n' + data.detail);
+                    
+                    // Обновляем ссылку в интерфейсе (если это основное устройство)
+                    if (data.new_link && isFree) {
+                        const subLinkInput = document.getElementById('sub-link');
+                        if (subLinkInput) {
+                            subLinkInput.value = data.new_link;
+                        }
+                    }
+                    
+                    // Перезагружаем данные
+                    loadUserStatus();
+                    loadDevices();
+                } else {
+                    tg.showAlert(data.detail || 'Ошибка сброса');
+                }
+            } catch (e) {
+                tg.showAlert('Ошибка сети');
+            }
+        }
+
+        async function resetMainDevice() {
+            // Эта функция больше не используется (заменена на resetDevice)
+            // Оставляем для обратной совместимости если нужно
+            await resetDevice(null, true);
+        }
+
+        
+        function copyDeviceLink(link) {
+            navigator.clipboard.writeText(link);
+            tg.showAlert('Ссылка скопирована!');
+            tg.HapticFeedback?.notificationOccurred('success');
+        }
+
+        async function loadReferralData() {
+            if (!userId) return;
+            try {
+                const res = await fetch(`${API}/api/referral/${userId}`);
+                const data = await res.json();
+                
+                userBalance = data.balance || 0;
+                document.getElementById('ref-count').textContent = data.referrals_count;
+                document.getElementById('ref-balance').textContent = data.balance + ' ₽';
+                document.getElementById('ref-link').value = data.ref_link;
+            } catch (e) {
+                console.error('Failed to load referral data:', e);
+            }
+        }
+
+        async function loadData() {
+            try {
+                // Prices
+                const pricesRes = await fetch(`${API}/api/prices`);
+                const pricesData = await pricesRes.json();
+                if (pricesData.prices) {
+                    prices = {};
+                    for (const [k, v] of Object.entries(pricesData.prices)) {
+                        prices[parseInt(k)] = v;
+                    }
+                }
+                renderPlans();
+
+                // Status
+                if (userId) {
+                    const statusRes = await fetch(`${API}/api/user-status/${userId}?t=${Date.now()}`);
+                    const status = await statusRes.json();
+                    
+                    document.getElementById('servers-count').textContent = status.servers_count;
+                    
+                    const badge = document.getElementById('status-badge');
+                    const statusText = document.getElementById('status-text');
+                    const plansSection = document.getElementById('plans');
+                    const bottomBar = document.getElementById('bottom-bar');
+                    
+                    if (status.has_subscription) {
+                        badge.classList.remove('inactive');
+                        statusText.textContent = 'Активна';
+                        document.getElementById('days-left').textContent = status.days_left;
+                        if (status.sub_link) {
+                            document.getElementById('sub-link').value = status.sub_link;
+                            document.getElementById('link-section').classList.remove('hidden');
+                        }
+                        // Скрываем тарифы и кнопку покупки если подписка активна
+                        plansSection.innerHTML = `
+                            <div class="subscription-active-notice">
+                                <div style="font-size: 18px; margin-bottom: 8px;">✓ Подписка активна</div>
+                                <div style="color: rgba(255,255,255,0.6);">Истекает: ${status.expires_at}</div>
+                                <div style="color: rgba(255,255,255,0.5); margin-top: 8px; font-size: 12px;">
+                                    Новую подписку можно купить после истечения текущей
+                                </div>
+                            </div>
+                        `;
+                        bottomBar.style.display = 'none';
+                    } else {
+                        statusText.textContent = 'Не активна';
+                        document.getElementById('days-left').textContent = '0';
+                        bottomBar.style.display = 'block';
+                    }
+                }
+
+                // Servers
+                const serversRes = await fetch(`${API}/api/servers`);
+                const serversData = await serversRes.json();
+                const serverList = document.getElementById('server-list');
+                
+                if (serversData.servers?.length > 0) {
+                    serverList.innerHTML = serversData.servers.map(s => `
+                        <div class="server">
+                            <div class="server-flag">
+                                <img src="https://flagcdn.com/w40/${s.country_code.toLowerCase()}.png" 
+                                     alt="${s.flag}" 
+                                     onerror="this.style.display='none';this.parentNode.innerText='${s.flag}'">
+                            </div>
+                            <div class="server-info">
+                                <h4>${s.name}</h4>
+                                <span>${s.country} • ${s.protocol.toUpperCase()}</span>
+                            </div>
+                            <div class="server-online">Онлайн</div>
+                        </div>
+                    `).join('');
+                } else {
+                    serverList.innerHTML = '<div class="loading">Серверов пока нет</div>';
+                }
+
+            // Load referral data
+                await loadReferralData();
+                
+                // Load devices
+                await loadDevices();
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderPlans() {
+            const container = document.getElementById('plans');
+            const labels = {1: 'Попробовать', 3: 'Выгодно', 6: 'Оптимально', 12: 'Максимум'};
+            
+            let html = `
+                <div class="plan ${selectedPlan === 0 ? 'selected' : ''}" onclick="selectPlan(this, 0)">
+                    <div class="plan-info">
+                        <h3>Тест</h3>
+                        <span>1 минута</span>
+                    </div>
+                    <div class="plan-price">0 ₽</div>
+                </div>
+            `;
+            
+            html += Object.entries(prices).map(([m, price]) => {
+                const months = parseInt(m);
+                const isSelected = months === selectedPlan;
+                const isPopular = false;
+                const monthWord = months === 1 ? 'месяц' : (months < 5 ? 'месяца' : 'месяцев');
+                
+                return `
+                    <div class="plan ${isSelected ? 'selected' : ''} ${isPopular ? 'popular' : ''}" onclick="selectPlan(this, ${months})">
+                        <div class="plan-info">
+                            <h3>${months} ${monthWord}</h3>
+                            <span>${labels[months]}</span>
+                        </div>
+                        <div class="plan-price">${price} ₽</div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = html;
+        }
+
+        function selectPlan(el, months) {
+            document.querySelectorAll('.plan').forEach(p => p.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedPlan = months;
+            tg.HapticFeedback?.impactOccurred('light');
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

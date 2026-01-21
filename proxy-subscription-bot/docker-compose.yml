@@ -1,0 +1,11 @@
+services:
+  marzban:
+    image: gozargah/marzban:latest
+    restart: always
+    env_file: .env
+    volumes:
+      - /var/lib/marzban:/var/lib/marzban
+    ports:
+      - "62050:62050"
+      - "8443:8443"
+LL
